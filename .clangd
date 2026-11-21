@@ -1,0 +1,6 @@
+If:
+  PathMatch: user/.*
+
+CompileFlags:
+  Add:
+    - -I..

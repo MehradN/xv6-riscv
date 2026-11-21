@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "pinfo.h"
 
 uint64
 sys_exit(void)
@@ -109,4 +110,46 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_getprocs(void)
+{
+  struct proc* myproc_v = myproc();
+  if (myproc_v == 0)
+    return -1;
+
+  uint64 ptr;
+  int max;
+
+  argaddr(0, &ptr);
+  argint(1, &max);
+
+  if (max == 0)
+    return 0;
+  if (max < 0)
+    return -1;
+  uint64 size = (uint64)max * sizeof(struct pinfo);
+  if (size > PGSIZE)
+    return -1;
+
+  struct pinfo* buf = kalloc();
+  if (buf == 0)
+    return -1;
+
+  int count = kgetprocs(buf, max);
+  if (count < 0) {
+    kfree(buf);
+    return -1;
+  }
+
+  int copyout_result = copyout(myproc_v->pagetable, myproc_v->sz,
+      ptr, (char*)buf, count * sizeof(struct pinfo));
+  if (copyout_result != 0) {
+    kfree(buf);
+    return -1;
+  }
+
+  kfree(buf);
+  return (uint64)count;
 }
