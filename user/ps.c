@@ -3,22 +3,51 @@
 #include "kernel/pinfo.h"
 #include "user/user.h"
 
-#define ERROR_MEMORY 
-#define ERROR_FAILURE 
-#define HEADER_TXT "PID PPID STATE    SIZE   NAME            \n"
-#define LINE_LEN STRLEN(HEADER_TXT)
-#define ST_PID 0
-#define ST_PPID 4
-#define ST_STATE 9
-#define ST_SIZE 18
-#define ST_NAME 25
+#define PID_LEN 11
+#define SIZE_LEN 21
 
-const int default_max = NPROC;
+void print_pinfo(struct pinfo* p) {
+    char pid[PID_LEN] = "";
+    itoa(p->pid, pid, PID_LEN);
+    strpad(pid, PID_LEN - 1, ' ');
+
+    char ppid[PID_LEN] = "";
+    itoa(p->ppid, ppid, PID_LEN);
+    strpad(ppid, PID_LEN - 1, ' ');
+
+    char* state;
+    switch (p->state) {
+    case 1:
+      state = "used    ";
+      break;
+    case 2:
+      state = "sleeping";
+      break;
+    case 3:
+      state = "runnable";
+      break;
+    case 4:
+      state = "running ";
+      break;
+    case 5:
+      state = "zombie  ";
+      break;
+    default:
+      state = "???     ";
+      break;
+    }
+
+    char size[SIZE_LEN] = "";
+    uitoa(p->sz, size, SIZE_LEN);
+    strpad(size, SIZE_LEN - 1, ' ');
+
+    printf("%s %s %s %s %s\n", pid, ppid, state, size, p->name);
+}
 
 int
 main(int argc, char* argv[])
 {
-    int max = default_max;
+    int max = NPROC;
     if (argc > 1) {
         max = atoi(argv[1]);
         if (max <= 0) {
@@ -46,7 +75,10 @@ main(int argc, char* argv[])
         return -1; // Unreachable        
     }
 
-    printf("PID PPID STATE    SIZE   NAME\n");
+    printf("PID        PPID       STATE    SIZE        NAME\n");
+    for (int i = 0; i < count; ++i)
+        print_pinfo(&buf[i]);
 
+    free(buf);
     exit(0);
 }

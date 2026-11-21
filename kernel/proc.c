@@ -708,30 +708,7 @@ kgetprocs(struct pinfo* buf, int max) {
   int count = 0;
   for (int i = 0; i < NPROC && count < max; ++i) {
     struct proc* p = &proc[i];
-    // TODO move
-    // switch (p->state) {
-    // case UNUSED:
-    //   continue;
-    //   break; // unreachable
-    // case USED:
-    //   state = "used";
-    //   break;
-    // case SLEEPING:
-    //   state = "sleeping";
-    //   break;
-    // case RUNNABLE:
-    //   state = "runnable";
-    //   break;
-    // case RUNNING:
-    //   state = "running";
-    //   break;
-    // case ZOMBIE:
-    //   state = "zombie";
-    //   break;
-    // default:
-    //   state = "???";
-    //   break;
-    // }
+    
     acquire(&p->lock);
     if (p->state == UNUSED) {
       release(&p->lock);

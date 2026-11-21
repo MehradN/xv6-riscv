@@ -46,6 +46,17 @@ strlen(const char *s)
   return n;
 }
 
+void
+strpad(char* s, uint len, char c) {
+  while (*s++ != '\0' && len != 0)
+    --len;
+  --s;
+  while (len-- != 0)
+    *s++ = c;
+  *s = '\0';
+  return;
+}
+
 void *
 memset(void *dst, int c, uint n)
 {
@@ -107,6 +118,45 @@ atoi(const char *s)
   while ('0' <= *s && *s <= '9')
     n = n * 10 + *s++ - '0';
   return n;
+}
+
+int
+uitoa(uint x, char* s, int len)
+{
+  int p = 1, n = 2;
+
+  while (p * 10 <= x) {
+    p *= 10;
+    ++n;
+  }
+
+  if (n > len)
+    return 0;
+
+  if (x == 0)
+    *s++ = '0';
+
+  while (x) {
+    *s++ = (x / p) + '0';
+    x = x % p;
+    p /= 10;
+  }
+
+  *s = '\0';
+  return n;
+}
+
+int
+itoa(int x, char* s, int len)
+{
+  if (x >= 0)
+    return uitoa((uint)x, s, len);
+
+  int res = uitoa((uint)(-x), s + 1, len - 1);
+  if (res <= 0)
+    return res;
+  *s = '-';
+  return res + 1;
 }
 
 void *
