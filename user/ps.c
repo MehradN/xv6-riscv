@@ -18,22 +18,22 @@ void print_pinfo(struct pinfo* p) {
     char* state;
     switch (p->state) {
     case 1:
-      state = "used    ";
+      state = "used     ";
       break;
     case 2:
-      state = "sleeping";
+      state = "sleeping ";
       break;
     case 3:
-      state = "runnable";
+      state = "runnable ";
       break;
     case 4:
-      state = "running ";
+      state = "running  ";
       break;
     case 5:
-      state = "zombie  ";
+      state = "zombie   ";
       break;
     default:
-      state = "???     ";
+      state = "???      ";
       break;
     }
 
@@ -44,14 +44,12 @@ void print_pinfo(struct pinfo* p) {
     printf("%s %s %s %s %s\n", pid, ppid, state, size, p->name);
 }
 
-int
-main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     int max = NPROC;
     if (argc > 1) {
         max = atoi(argv[1]);
         if (max <= 0) {
-            fprintf(2, "<max> has to be an integer greater than 0!\n");
+            fprintf(2, "Error: <max> has to be an integer greater than 0!\n");
             exit(-1);
             return -1; // Unreachable
         }
@@ -75,7 +73,7 @@ main(int argc, char* argv[])
         return -1; // Unreachable        
     }
 
-    printf("PID        PPID       STATE    SIZE        NAME\n");
+    printf("PID        PPID       STATE     SIZE                 NAME\n");
     for (int i = 0; i < count; ++i)
         print_pinfo(&buf[i]);
 
