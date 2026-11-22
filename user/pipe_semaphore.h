@@ -2,7 +2,7 @@
 #define PIPE_SEMAPHORE_H
 
 struct semaphore {
-    int pipefd[2];
+  int pipefd[2];
 };
 
 int semaphore_init(struct semaphore *s);

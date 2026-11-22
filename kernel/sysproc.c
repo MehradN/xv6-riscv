@@ -115,7 +115,7 @@ sys_uptime(void)
 uint64
 sys_getprocs(void)
 {
-  struct proc* myproc_v = myproc();
+  struct proc *myproc_v = myproc();
   if (myproc_v == 0)
     return -1;
 
@@ -133,7 +133,7 @@ sys_getprocs(void)
   if (size > PGSIZE)
     return -1;
 
-  struct pinfo* buf = kalloc();
+  struct pinfo *buf = kalloc();
   if (buf == 0)
     return -1;
 
@@ -143,8 +143,8 @@ sys_getprocs(void)
     return -1;
   }
 
-  int copyout_result = copyout(myproc_v->pagetable, myproc_v->sz,
-      ptr, (char*)buf, count * sizeof(struct pinfo));
+  int copyout_result = copyout(myproc_v->pagetable, myproc_v->sz, ptr,
+                               (char *)buf, count * sizeof(struct pinfo));
   if (copyout_result != 0) {
     kfree(buf);
     return -1;

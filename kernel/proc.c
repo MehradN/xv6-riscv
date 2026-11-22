@@ -704,17 +704,18 @@ procdump(void)
 }
 
 int
-kgetprocs(struct pinfo* buf, int max) {
+kgetprocs(struct pinfo *buf, int max)
+{
   int count = 0;
   for (int i = 0; i < NPROC && count < max; ++i) {
-    struct proc* p = &proc[i];
-    
+    struct proc *p = &proc[i];
+
     acquire(&p->lock);
     if (p->state == UNUSED) {
       release(&p->lock);
       continue;
     }
-    struct pinfo* b = &buf[count++];
+    struct pinfo *b = &buf[count++];
     b->pid = p->pid;
     b->state = p->state;
     b->sz = p->sz;

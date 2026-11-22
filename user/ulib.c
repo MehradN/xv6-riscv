@@ -47,7 +47,8 @@ strlen(const char *s)
 }
 
 void
-strpad(char* s, uint len, char c) {
+strpad(char *s, uint len, char c)
+{
   while (*s++ != '\0' && len != 0)
     --len;
   --s;
@@ -121,7 +122,7 @@ atoi(const char *s)
 }
 
 int
-uitoa(uint x, char* s, int len)
+uitoa(uint x, char *s, int len)
 {
   int p = 1, n = 2;
 
@@ -147,7 +148,7 @@ uitoa(uint x, char* s, int len)
 }
 
 int
-itoa(int x, char* s, int len)
+itoa(int x, char *s, int len)
 {
   if (x >= 0)
     return uitoa((uint)x, s, len);

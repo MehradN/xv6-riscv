@@ -27,7 +27,7 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
-int getprocs(struct pinfo* buf, int max);
+int getprocs(struct pinfo *buf, int max);
 
 // ulib.c
 int stat(const char *, struct stat *);
@@ -37,11 +37,11 @@ char *strchr(const char *, char c);
 int strcmp(const char *, const char *);
 char *gets(char *, int max);
 uint strlen(const char *);
-void strpad(char*, uint, char);
+void strpad(char *, uint, char);
 void *memset(void *, int, uint);
 int atoi(const char *);
-int uitoa(uint, char*, int);
-int itoa(int, char*, int);
+int uitoa(uint, char *, int);
+int itoa(int, char *, int);
 int memcmp(const void *, const void *, uint);
 void *memcpy(void *, const void *, uint);
 char *sbrk(int);
