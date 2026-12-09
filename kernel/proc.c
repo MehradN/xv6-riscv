@@ -15,6 +15,9 @@ struct proc *initproc;
 
 int nextpid = 1;
 struct spinlock pid_lock;
+struct spinlock cfs_lock;
+uint64 cfs_min_vruntime = 0;
+static uint64 nice_to_weight(int nice);
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
@@ -72,6 +75,8 @@ procinit(void)
   initlock(&wait_lock, "wait_lock");
 #ifdef SCHEDULER_MLFQ
   initlock(&mlfq_lock, "mlfq_lock");
+  initlock(&cfs_lock, "cfs_lock");
+
 #endif
   for (p = proc; p < &proc[NPROC]; p++) {
     initlock(&p->lock, "proc");
@@ -152,6 +157,13 @@ found:
   p->burst_time = 2;
   p->confidence = 50;
   p->quantum_ticks = 0;
+  p->nice = 0;
+  p->weight = nice_to_weight(0);
+  acquire(&cfs_lock);
+  p->vruntime = cfs_min_vruntime;
+  release(&cfs_lock);
+  p->cfs_ticks = 0;
+  p->cfs_slice = CFS_MIN_GRAN;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -590,6 +602,76 @@ scheduler(void)
     if (!found) {
       asm volatile("wfi");
     }
+
+#elif defined(SCHEDULER_CFS)
+
+    c->proc = 0;
+    for (;;) {
+      intr_on();
+
+      struct proc *best = 0;
+      uint64 best_vruntime = 0;
+      int best_pid = 0;
+      uint64 total_weight = 0;
+      uint64 min_v = ~0ULL;
+      int has_active = 0;
+
+      for (p = proc; p < &proc[NPROC]; p++) {
+        acquire(&p->lock);
+        if (p->state == RUNNABLE || p->state == RUNNING) {
+          uint64 w = p->weight ? p->weight : 1024;
+          total_weight += w;
+          if (!has_active || p->vruntime < min_v) {
+            min_v = p->vruntime;
+            has_active = 1;
+          }
+          if (p->state == RUNNABLE) {
+            if (best == 0 ||
+                p->vruntime < best_vruntime ||
+                (p->vruntime == best_vruntime && p->pid < best_pid)) {
+              best = p;
+              best_vruntime = p->vruntime;
+              best_pid = p->pid;
+                }
+          }
+        }
+        release(&p->lock);
+      }
+
+      if (has_active) {
+        acquire(&cfs_lock);
+        if (min_v > cfs_min_vruntime)
+          cfs_min_vruntime = min_v;
+        release(&cfs_lock);
+      }
+
+      int found = 0;
+      if (best != 0) {
+        acquire(&best->lock);
+        if (best->state == RUNNABLE) {
+          uint64 w = best->weight ? best->weight : 1024;
+          uint64 tw = total_weight >= w ? total_weight : w;
+          uint64 slice = (CFS_LATENCY * w) / tw;
+          if (slice < CFS_MIN_GRAN)
+            slice = CFS_MIN_GRAN;
+          best->cfs_slice = (int)slice;
+          best->cfs_ticks = 0;
+
+          best->state = RUNNING;
+          c->proc = best;
+          swtch(&c->context, &best->context);
+
+          c->proc = 0;
+          found = 1;
+        }
+        release(&best->lock);
+      }
+
+      if (found == 0) {
+        asm volatile("wfi");
+      }
+    }
+
 #else
     int found = 0;
     for (p = proc; p < &proc[NPROC]; p++) {
@@ -731,6 +813,10 @@ wakeup(void *chan)
       // If this waiting process has gotten so far as to actually
       // go to sleep, also set it back to RUNNING.
       if (p->state == SLEEPING) {
+        acquire(&cfs_lock);
+        if (p->vruntime < cfs_min_vruntime)
+          p->vruntime = cfs_min_vruntime;
+        release(&cfs_lock);
         p->state = RUNNABLE;
         p->wait_ticks = 0;
         p->queue_enter_time = ticks;
@@ -843,7 +929,11 @@ procdump(void)
       state = states[p->state];
     else
       state = "???";
+#ifdef SCHEDULER_CFS
+    printk("%d %s %s nice=%d vruntime=%ld", p->pid, state, p->name, p->nice, p->vruntime);
+#else
     printk("%d %s %s", p->pid, state, p->name);
+#endif
     printk("\n");
   }
 }
@@ -955,3 +1045,56 @@ mlfq_should_yield(struct proc *p)
   return do_yield;
 }
 #endif
+
+
+static const uint64 prio_to_weight[40] = {
+  /* -20 .. -11 */ 88761, 71755, 56483, 46273, 36291, 29154, 23254, 18705, 14949, 11916,
+  /* -10 ..  -1 */  9548,  7620,  6100,  4904,  3906,  3121,  2501,  1991,  1586,  1277,
+  /*   0 ..   9 */  1024,   820,   655,   526,   423,   335,   272,   215,   172,   137,
+  /*  10 ..  19 */   110,    87,    70,    56,    45,    36,    29,    23,    18,    15,
+};
+
+static uint64
+nice_to_weight(int nice)
+{
+  if (nice < -20) nice = -20;
+  if (nice > 19)  nice = 19;
+  return prio_to_weight[nice + 20];
+}
+
+int
+ksetnice(int pid, int nice)
+{
+  if (nice < -20 || nice > 19)
+    return -1;
+
+  struct proc *p;
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED && p->pid == pid) {
+      p->nice = nice;
+      p->weight = nice_to_weight(nice);
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
+  return -1;
+}
+
+
+int
+cfs_should_yield(struct proc *p)
+{
+  int should = 0;
+  acquire(&p->lock);
+  uint64 w = p->weight ? p->weight : 1024;
+  p->vruntime += (1024ULL * VRUNTIME_SCALE) / w;
+  p->cfs_ticks++;
+  if (p->cfs_ticks >= p->cfs_slice) {
+    should = 1;
+  }
+  release(&p->lock);
+  return should;
+}
+

@@ -45,3 +45,5 @@ entry("uptime");
 entry("sync");
 entry("getprocs");
 entry("setburst");
+entry("setnice");
+

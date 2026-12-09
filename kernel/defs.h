@@ -106,9 +106,12 @@ int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 int             kgetprocs(struct pinfo* buf, int max);
 int             ksetburst(int pid, int burst_time, int confidence);
+int             ksetnice(int, int);
+int             cfs_should_yield(struct proc*);
 #ifdef SCHEDULER_MLFQ
 void            mlfq_tick(uint cur_ticks);
 int             mlfq_should_yield(struct proc *p);
+int             cfs_should_yield(struct proc*);
 #endif
 
 // swtch.S

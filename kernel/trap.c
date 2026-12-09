@@ -86,6 +86,9 @@ usertrap(void)
 #ifdef SCHEDULER_MLFQ
     if(mlfq_should_yield(p))
       yield();
+#elif defined(SCHEDULER_CFS)
+    if(cfs_should_yield(p))
+      yield();
 #else
     yield();
 #endif
@@ -160,9 +163,12 @@ kerneltrap()
   }
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0) {
+  if(which_dev == 2 && myproc() != 0) {
 #ifdef SCHEDULER_MLFQ
-    if (mlfq_should_yield(myproc()))
+    if(mlfq_should_yield(myproc()))
+      yield();
+#elif defined(SCHEDULER_CFS)
+    if(cfs_should_yield(myproc()))
       yield();
 #else
     yield();

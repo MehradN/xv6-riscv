@@ -15,3 +15,6 @@
 #define PNAMESZ     16                // size of proc::name
 #define RR_QUANTUM       5            // time quantum for MLFQ queue 1 (ticks)
 #define AGING_THRESHOLD  800          // wait ticks before promotion in MLFQ
+#define CFS_LATENCY     12    // target latency in ticks
+#define CFS_MIN_GRAN    2     // minimum granularity in ticks
+#define VRUNTIME_SCALE  1000  // fixed-point scale for vruntime

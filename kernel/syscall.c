@@ -105,6 +105,7 @@ extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 extern uint64 sys_getprocs(void);
 extern uint64 sys_setburst(void);
+extern uint64 sys_setnice(void);
 
 
 // An array mapping syscall numbers from syscall.h
@@ -135,6 +136,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_sync]     = sys_sync,
   [SYS_getprocs] = sys_getprocs,
   [SYS_setburst] = sys_setburst,
+  [SYS_setnice]   sys_setnice,
   // clang-format on
 };
 
