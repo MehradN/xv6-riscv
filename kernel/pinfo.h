@@ -10,6 +10,10 @@ struct pinfo {
   int state;
   uint64 sz;
   char name[PNAMESZ];
+  int queue;
+  int wait_ticks;
+  int burst_time;
+  int confidence;
 };
 
 #endif // PINFO_H

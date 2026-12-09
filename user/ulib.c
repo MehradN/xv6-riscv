@@ -134,10 +134,7 @@ uitoa(uint x, char *s, int len)
   if (n > len)
     return 0;
 
-  if (x == 0)
-    *s++ = '0';
-
-  while (x) {
+  while (p > 0) {
     *s++ = (x / p) + '0';
     x = x % p;
     p /= 10;

@@ -101,4 +101,11 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[PNAMESZ];          // Process name (debugging)
+  // MLFQ scheduler fields
+  int queue;                   // Queue level: 1 (RR), 2 (SJF), 3 (FCFS)
+  uint queue_enter_time;       // Tick when process last entered its queue
+  int wait_ticks;              // Ticks spent RUNNABLE waiting for CPU
+  int burst_time;              // Estimated burst time for SJF (default 2)
+  int confidence;              // Confidence 0..100 for SJF (default 50)
+  int quantum_ticks;           // Ticks used in current RR quantum
 };

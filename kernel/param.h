@@ -13,3 +13,5 @@
 #define MAXPATH     128               // maximum file path name
 #define USERSTACK   1                 // user stack pages
 #define PNAMESZ     16                // size of proc::name
+#define RR_QUANTUM       5            // time quantum for MLFQ queue 1 (ticks)
+#define AGING_THRESHOLD  800          // wait ticks before promotion in MLFQ

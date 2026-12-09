@@ -5,6 +5,7 @@
 
 #define PID_LEN  11
 #define SIZE_LEN 21
+#define NUM_LEN  8
 
 void
 print_pinfo(struct pinfo *p)
@@ -43,7 +44,23 @@ print_pinfo(struct pinfo *p)
   uitoa(p->sz, size, SIZE_LEN);
   strpad(size, SIZE_LEN - 1, ' ');
 
-  printf("%s %s %s %s %s\n", pid, ppid, state, size, p->name);
+  char queue[NUM_LEN] = "";
+  itoa(p->queue, queue, NUM_LEN);
+  strpad(queue, NUM_LEN - 1, ' ');
+
+  char wait[NUM_LEN] = "";
+  itoa(p->wait_ticks, wait, NUM_LEN);
+  strpad(wait, NUM_LEN - 1, ' ');
+
+  char burst[NUM_LEN] = "";
+  itoa(p->burst_time, burst, NUM_LEN);
+  strpad(burst, NUM_LEN - 1, ' ');
+
+  char conf[NUM_LEN] = "";
+  itoa(p->confidence, conf, NUM_LEN);
+  strpad(conf, NUM_LEN - 1, ' ');
+
+  printf("%s %s %s %s %s %s %s %s %s\n", pid, ppid, state, size, queue, wait, burst, conf, p->name);
 }
 
 int
@@ -77,7 +94,7 @@ main(int argc, char *argv[])
     return -1; // Unreachable
   }
 
-  printf("PID        PPID       STATE     SIZE                 NAME\n");
+  printf("PID        PPID       STATE     SIZE                 QUEUE   WAIT    BURST   CONF    NAME\n");
   for (int i = 0; i < count; ++i)
     print_pinfo(&buf[i]);
 

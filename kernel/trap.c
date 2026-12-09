@@ -82,8 +82,14 @@ usertrap(void)
     kexit(-1);
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2)
+  if(which_dev == 2) {
+#ifdef SCHEDULER_MLFQ
+    if(mlfq_should_yield(p))
+      yield();
+#else
     yield();
+#endif
+  }
 
   prepare_return();
 
@@ -154,8 +160,14 @@ kerneltrap()
   }
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0)
+  if (which_dev == 2 && myproc() != 0) {
+#ifdef SCHEDULER_MLFQ
+    if (mlfq_should_yield(myproc()))
+      yield();
+#else
     yield();
+#endif
+  }
 
   // the yield() may have caused some traps to occur,
   // so restore trap registers for use by kernelvec.S's sepc instruction.
@@ -169,9 +181,16 @@ clockintr()
   if (cpuid() == 0) {
     acquire(&tickslock);
     ticks++;
+#ifdef SCHEDULER_MLFQ
+    uint cur_ticks = ticks;
+#endif
     wakeup(&ticks);
     release(&tickslock);
+#ifdef SCHEDULER_MLFQ
+    mlfq_tick(cur_ticks);
+#endif
   }
+
 
   // ask for the next timer interrupt. this also clears
   // the interrupt request. 1000000 is about a tenth

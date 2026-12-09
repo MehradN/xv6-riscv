@@ -105,6 +105,11 @@ int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 int             kgetprocs(struct pinfo* buf, int max);
+int             ksetburst(int pid, int burst_time, int confidence);
+#ifdef SCHEDULER_MLFQ
+void            mlfq_tick(uint cur_ticks);
+int             mlfq_should_yield(struct proc *p);
+#endif
 
 // swtch.S
 void            swtch(struct context*, struct context*);

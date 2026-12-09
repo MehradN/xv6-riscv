@@ -28,6 +28,7 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int getprocs(struct pinfo *buf, int max);
+int setburst(int pid, int burst_time, int confidence);
 
 // ulib.c
 int stat(const char *, struct stat *);

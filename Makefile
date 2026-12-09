@@ -88,6 +88,10 @@ endif
 ifneq ($(shell $(CC) -dumpspecs 2>/dev/null | grep -e '[^f]nopie'),)
 CFLAGS += -fno-pie -nopie
 endif
+ifndef SCHEDULER
+SCHEDULER := RR
+endif
+CFLAGS += -DSCHEDULER_$(SCHEDULER)
 
 LDFLAGS = -z max-page-size=4096
 
@@ -153,6 +157,8 @@ UPROGS=\
 	$U/_sync\
 	$U/_ps\
 	$U/_ps-test\
+	$U/_mlfqtest\
+
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
